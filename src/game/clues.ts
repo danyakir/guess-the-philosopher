@@ -13,6 +13,11 @@ function year(y: number, otherIsBce: boolean): string {
   return otherIsBce ? `${y} CE` : String(y);
 }
 
+/** Single year, e.g. -380 → "380 BCE". */
+export function formatYear(y: number): string {
+  return y < 0 ? `${-y} BCE` : String(y);
+}
+
 export function formatYears(birth: number | null, death: number | null): string {
   if (birth === null && death === null) return UNKNOWN;
   const anyBce = (birth ?? 0) < 0 || (death ?? 0) < 0;
