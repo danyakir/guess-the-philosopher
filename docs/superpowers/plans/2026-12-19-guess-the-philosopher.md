@@ -17,7 +17,7 @@
 - Null dates/birthplace show an "Unknown" placeholder (e.g. Laozi).
 - Own branding (name "Dialectic Daily" placeholder, parchment/indigo/gold palette); not a WikiTrivia clone.
 - No DB credentials in the repo; `DATABASE_URL` via env only.
-- Every code directory has an `AGENTS.md` (purpose, conventions); root `AGENTS.md` has repo-wide rules.
+- One root `AGENTS.md` (purpose, folder map, conventions, commands, easy-to-get-wrong rules). Add a nested `AGENTS.md` only if a folder develops rules of its own.
 - Public repo `danyakir/guess-the-philosopher`. Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -31,11 +31,11 @@
 
 ---
 
-### Task 1: Scaffold, tooling, AGENTS.md
-**Files:** Create `package.json`, `tsconfig.json`, `vite.config.ts` (base `./`), `.gitignore`, `.env.example`, `AGENTS.md`, `src/AGENTS.md`, `scripts/AGENTS.md`, `tests/AGENTS.md`, `index.html`, `src/main.ts` (stub).
+### Task 1: Scaffold, tooling, root AGENTS.md
+**Files:** Create `package.json`, `tsconfig.json`, `vite.config.ts` (base `./`), `.gitignore`, `.env.example`, `AGENTS.md`, `index.html`, `src/main.ts` (stub).
 **Interfaces:** Produces npm scripts `dev`, `build`, `test` (vitest run), `typecheck` (tsc --noEmit), `export-data` (tsx scripts/export-data.ts).
 - [ ] Step 1: Add deps (`vite typescript vitest tsx pg @types/pg @types/node`), strict tsconfig (ES2022, DOM, `noUncheckedIndexedAccess`).
-- [ ] Step 2: Write AGENTS.md files: purpose, folder map, conventions (strict TS, pure logic in `src/game/`, no DOM in logic, tests beside behavior in `tests/`, small files, no `any`, conventional commit messages).
+- [ ] Step 2: Write the single root `AGENTS.md`: purpose, folder map, conventions (strict TS, pure logic in `src/game/`, no DOM in logic, tests beside behavior in `tests/`, small files, no `any`, conventional commit messages).
 - [ ] Step 3: Run `npm run typecheck && npm run build` → both succeed.
 - [ ] Step 4: Commit.
 
@@ -67,7 +67,7 @@
 - [ ] Step 4: Run with the Neon connection string supplied via env (obtain via the Neon tool; never commit) → `data.json` has 35 passages, 21 philosophers; commit `public/data.json` (public data).
 
 ### Task 6: UI and branding
-**Files:** Create `src/ui/render.ts`, `src/ui/dropdown.ts`, `src/ui/popup.ts`, `src/ui/share.ts`, `src/style.css`, `src/config.ts` (`LAUNCH_DATE`, `GOATCOUNTER_CODE`), `src/AGENTS.md` update, modify `src/main.ts`, `index.html`.
+**Files:** Create `src/ui/render.ts`, `src/ui/dropdown.ts`, `src/ui/popup.ts`, `src/ui/share.ts`, `src/style.css`, `src/config.ts` (`LAUNCH_DATE`, `GOATCOUNTER_CODE`), modify `src/main.ts`, `index.html`.
 **Interfaces:** Consumes Tasks 2–4. `main.ts` loads `data.json`, computes today's passage, loads/saves state, wires render. `renderReveal(p, passage)` shows portrait top + "Name (birth–death)" caption; `showResultPopup(state, passage, philosopher, msToNext)`; `buildShareText(state, dateKey): string`.
 - [ ] Step 1: Test `buildShareText` (win in 3 shows 🟥🟥🟩⬜⬜⬜-style line + guess count; loss shows X/6).
 - [ ] Step 2: Implement UI: header with logo/name, passage card, searchable combobox of all philosophers (keyboard accessible, excludes already-guessed), attempt dots, clue cards that animate in, reveal card then popup (win/loss text per spec, countdown, share button, explanation block on loss), portrait `onerror` → initials placeholder. Palette: parchment bg, indigo ink, gold accent; serif display + sans body.
