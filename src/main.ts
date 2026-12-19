@@ -1,9 +1,11 @@
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
 import './style.css';
 import { APP_NAME, GOATCOUNTER_CODE, LAUNCH_DATE } from './config';
 import { applyGuess, type GameState } from './game/game';
 import { dayIndex, londonDateKey, msUntilNextLondonMidnight } from './game/day';
 import { loadGame, saveGame } from './game/storage';
-import { renderApp } from './ui/render';
+import { renderApp, renderStart } from './ui/render';
 import { showResultPopup } from './ui/popup';
 import { h } from './ui/dom';
 import { cluesUnlocked } from './game/game';
@@ -81,6 +83,7 @@ async function start(): Promise<void> {
       passage: passage as typeof passages[number],
       answer: answer as typeof data.philosophers[number],
       dayNumber: index + 1,
+      dateKey,
       state,
       previousUnlocked: wasUnlocked,
       onGuess: (id) => {
@@ -94,7 +97,8 @@ async function start(): Promise<void> {
     if (reveal) popupTimer = window.setTimeout(openResult, popupDelay);
   }
 
-  paint(700);
+  if (state.guesses.length === 0) renderStart(root, dateKey, () => paint(700));
+  else paint(700);
 }
 
 void start();

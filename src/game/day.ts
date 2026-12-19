@@ -34,3 +34,12 @@ export function msUntilNextLondonMidnight(now: Date): number {
   }
   return hi - now.getTime();
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-12-19" → "Dec 19th 2026". */
+export function formatDateLabel(key: string): string {
+  const [y, m, d] = key.split('-').map(Number) as [number, number, number];
+  const suffix = d % 100 >= 11 && d % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[d % 10] ?? 'th';
+  return `${MONTHS[m - 1]} ${d}${suffix} ${y}`;
+}

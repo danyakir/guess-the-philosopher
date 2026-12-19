@@ -59,8 +59,8 @@ export function showResultPopup(opts: PopupOptions): void {
     : `The philosopher was ${answer.name} (${formatYears(answer.birthYear, answer.deathYear)}). You used all ${MAX_ATTEMPTS} attempts.`;
 
   const countdown = h('strong', { class: 'countdown' }, formatCountdown(opts.msUntilNext()));
-  const shareBtn = h('button', { type: 'button', class: 'btn btn-primary' }, 'Share result');
-  const closeBtn = h('button', { type: 'button', class: 'btn btn-quiet' }, 'Close');
+  const shareBtn = h('button', { type: 'button', class: 'btn btn-light' }, 'Share result');
+  const closeBtn = h('button', { type: 'button', class: 'btn btn-outline' }, 'Close');
 
   const dialog = h(
     'dialog',

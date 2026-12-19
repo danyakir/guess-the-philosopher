@@ -28,7 +28,7 @@ export function createCombobox(
     'aria-controls': 'combo-list',
   });
   const list = h('ul', { id: 'combo-list', class: 'combo-list', role: 'listbox', hidden: '' });
-  const button = h('button', { type: 'button', class: 'btn btn-primary', disabled: '' }, 'Guess');
+  const button = h('button', { type: 'button', class: 'btn btn-light', disabled: '' }, 'Guess');
   const box = h('div', { class: 'combo' }, input, list);
   const el = h('div', { class: 'guess-row' }, box, button);
 

@@ -1,4 +1,5 @@
 import { APP_NAME } from '../config';
+import { formatDateLabel } from '../game/day';
 import { MAX_ATTEMPTS, cluesUnlocked, type GameState } from '../game/game';
 import { formatYears } from '../game/clues';
 import { articleParts } from '../game/article';
@@ -11,6 +12,7 @@ export interface AppContext {
   passage: Passage;
   answer: Philosopher;
   dayNumber: number;
+  dateKey: string;
   state: GameState;
   /** How many clues were already on screen before this render (so only new ones fade in). */
   previousUnlocked: number;
@@ -18,13 +20,31 @@ export interface AppContext {
   onShowResult(): void;
 }
 
-function header(dayNumber: number): HTMLElement {
+function header(dateKey: string, dayNumber: number): HTMLElement {
   return h(
     'header',
     { class: 'topbar' },
     h('h1', {}, APP_NAME),
-    h('span', { class: 'day' }, `Passage #${dayNumber}`),
+    h('p', { class: 'kicker' }, `Daily / ${formatDateLabel(dateKey)} / #${dayNumber}`),
   );
+}
+
+/** Landing screen shown before today's first guess. */
+export function renderStart(root: HTMLElement, dateKey: string, onPlay: () => void): void {
+  const play = h('button', { type: 'button', class: 'btn btn-light' }, 'Play');
+  play.addEventListener('click', onPlay);
+  root.replaceChildren(
+    h(
+      'main',
+      { class: 'start' },
+      h('h1', { class: 'hero' }, APP_NAME),
+      h('p', { class: 'tagline' }, 'Read the passage. Name the mind behind it.'),
+      h('p', { class: 'kicker' }, `Daily / ${formatDateLabel(dateKey)}`),
+      play,
+      h('p', { class: 'small' }, 'Six guesses. A new passage every day.'),
+    ),
+  );
+  play.focus();
 }
 
 function attempts(state: GameState): HTMLElement {
@@ -85,7 +105,7 @@ export function renderReveal(p: Philosopher): HTMLElement {
       h('span', { class: 'lifespan' }, `(${formatYears(p.birthYear, p.deathYear)})`),
     ),
     credit,
-    h('button', { type: 'button', class: 'btn btn-quiet', id: 'show-result' }, 'See result'),
+    h('button', { type: 'button', class: 'btn btn-outline', id: 'show-result' }, 'See result'),
   );
 }
 
@@ -94,7 +114,7 @@ export function renderApp(root: HTMLElement, ctx: AppContext): HTMLElement | nul
   const over = state.status !== 'playing';
   const unlocked = over ? 5 : cluesUnlocked(state);
 
-  const nodes: Node[] = [header(ctx.dayNumber)];
+  const nodes: Node[] = [header(ctx.dateKey, ctx.dayNumber)];
   let reveal: HTMLElement | null = null;
   if (over) {
     reveal = renderReveal(answer);

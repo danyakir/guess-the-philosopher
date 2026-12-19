@@ -53,3 +53,15 @@ describe('msUntilNextLondonMidnight', () => {
     expect(Math.abs(ms - 3600_000)).toBeLessThan(1000);
   });
 });
+
+import { formatDateLabel } from '../src/game/day';
+describe('formatDateLabel', () => {
+  it('formats with an ordinal suffix', () => {
+    expect(formatDateLabel('2026-12-19')).toBe('Dec 19th 2026');
+    expect(formatDateLabel('2026-01-01')).toBe('Jan 1st 2026');
+    expect(formatDateLabel('2026-03-02')).toBe('Mar 2nd 2026');
+    expect(formatDateLabel('2026-03-03')).toBe('Mar 3rd 2026');
+    expect(formatDateLabel('2026-03-11')).toBe('Mar 11th 2026');
+    expect(formatDateLabel('2026-03-22')).toBe('Mar 22nd 2026');
+  });
+});
