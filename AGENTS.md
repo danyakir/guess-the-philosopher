@@ -1,7 +1,7 @@
 # Guess the Philosopher — agent guide
 
 ## Purpose
-A daily static web game. Each day shows one philosophical passage; the player guesses the author from a searchable list. Each wrong guess unlocks a clue (years, birthplace, major works, major ideas, biography). 6 attempts. Hosted free on GitHub Pages; no backend. Branded "Dialectic Daily".
+A daily static web game. Each day shows one philosophical passage; the player guesses the author from a searchable list. Each wrong guess unlocks a clue (years, birthplace, major works, major ideas, biography). 6 attempts. Hosted free on GitHub Pages; no backend. Titled "Guess the Philosopher".
 
 ## Folder map
 - `scripts/` — Node-only tooling. `export-data.ts` reads the Neon DB (`DATABASE_URL` env) and writes `public/data.json`.
