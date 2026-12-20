@@ -1,0 +1,29 @@
+name: Daily report
+
+on:
+  schedule:
+    # 22:05 Israel time: 19:05 UTC in summer (IDT), 20:05 UTC in winter (IST). The script skips the wrong one.
+    - cron: '5 19 * * *'
+    - cron: '5 20 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send now, ignoring the 22:00 Israel-time check'
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+      - run: node scripts/daily-report.mjs
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '0' }}
