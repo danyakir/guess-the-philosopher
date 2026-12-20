@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import './style.css';
 import { APP_NAME, GOATCOUNTER_CODE, LAUNCH_DATE } from './config';
 import { applyGuess, type GameState } from './game/game';
-import { dayIndex, londonDateKey, msUntilNextLondonMidnight } from './game/day';
+import { dayIndex, gameDateKey, msUntilNextMidnight } from './game/day';
 import { loadGame, saveGame } from './game/storage';
 import { renderApp, renderStart } from './ui/render';
 import { launchConfetti } from './ui/confetti';
@@ -54,7 +54,7 @@ async function start(): Promise<void> {
   }
 
   const now = new Date();
-  const dateKey = londonDateKey(now);
+  const dateKey = gameDateKey(now);
   const index = dayIndex(now, LAUNCH_DATE, passages.length);
   const passage = passages[index];
   const answer = data.philosophers.find((p) => p.id === passage?.philosopherId);
@@ -76,7 +76,7 @@ async function start(): Promise<void> {
       dateKey,
       state,
       previousUnlocked: wasUnlocked,
-      msUntilNext: () => msUntilNextLondonMidnight(new Date()),
+      msUntilNext: () => msUntilNextMidnight(new Date()),
       onGuess: (id) => {
         state = applyGuess(state, (answer as { id: string }).id, id);
         saveGame(localStorage, state);

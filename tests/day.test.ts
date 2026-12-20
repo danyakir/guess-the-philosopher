@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { dayIndex, londonDateKey, msUntilNextLondonMidnight } from '../src/game/day';
+import { dayIndex, gameDateKey, msUntilNextMidnight } from '../src/game/day';
 
-describe('londonDateKey', () => {
-  it('uses London time, not UTC (BST summer: 23:30 UTC is next London day)', () => {
-    expect(londonDateKey(new Date('2026-07-01T23:30:00Z'))).toBe('2026-07-02');
+describe('gameDateKey', () => {
+  it('uses Israel time, not UTC (summer UTC+3: 21:30 UTC is next Israel day)', () => {
+    expect(gameDateKey(new Date('2026-07-01T21:30:00Z'))).toBe('2026-07-02');
   });
-  it('matches UTC in winter', () => {
-    expect(londonDateKey(new Date('2026-01-01T23:30:00Z'))).toBe('2026-01-01');
+  it('uses UTC+2 in winter', () => {
+    expect(gameDateKey(new Date('2026-01-01T21:30:00Z'))).toBe('2026-01-01');
+    expect(gameDateKey(new Date('2026-01-01T22:30:00Z'))).toBe('2026-01-02');
   });
 });
 
@@ -15,7 +16,7 @@ describe('dayIndex', () => {
   it('is 0 on launch day', () => {
     expect(dayIndex(new Date('2026-12-19T12:00:00Z'), launch, 35)).toBe(0);
   });
-  it('is 1 the next London day', () => {
+  it('is 1 the next Israel day', () => {
     expect(dayIndex(new Date('2026-12-20T00:30:00Z'), launch, 35)).toBe(1);
   });
   it('wraps to 0 at count', () => {
@@ -43,13 +44,13 @@ describe('dayIndex', () => {
   });
 });
 
-describe('msUntilNextLondonMidnight', () => {
-  it('is about one hour at 23:00 London (winter)', () => {
-    const ms = msUntilNextLondonMidnight(new Date('2026-12-19T23:00:00Z'));
+describe('msUntilNextMidnight', () => {
+  it('is about one hour at 23:00 Israel (winter)', () => {
+    const ms = msUntilNextMidnight(new Date('2026-12-19T21:00:00Z'));
     expect(Math.abs(ms - 3600_000)).toBeLessThan(1000);
   });
-  it('is about one hour at 23:00 London (summer)', () => {
-    const ms = msUntilNextLondonMidnight(new Date('2026-07-01T22:00:00Z'));
+  it('is about one hour at 23:00 Israel (summer)', () => {
+    const ms = msUntilNextMidnight(new Date('2026-07-01T20:00:00Z'));
     expect(Math.abs(ms - 3600_000)).toBeLessThan(1000);
   });
 });

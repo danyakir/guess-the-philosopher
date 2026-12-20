@@ -11,7 +11,7 @@ npm run build
 ```
 
 ## How the daily passage works
-Passages are ordered by `daily_order`. Passage #1 shows on `LAUNCH_DATE` (`src/config.ts`), then one per day, **by London time**. After the last passage it loops back to #1, so any number of passages works. Change `LAUNCH_DATE` to re-anchor day 1.
+Passages are ordered by `daily_order`. Passage #1 shows on `LAUNCH_DATE` (`src/config.ts`), then one per day, **by Israel time (Asia/Jerusalem)**. After the last passage it loops back to #1, so any number of passages works. Change `LAUNCH_DATE` to re-anchor day 1.
 
 ## Updating the data (Neon → `public/data.json`)
 ```sh

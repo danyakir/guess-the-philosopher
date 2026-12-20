@@ -23,7 +23,7 @@ A daily static web game. Each day shows one philosophical passage; the player gu
 - Conventional-style commit messages; end with the Co-Authored-By line when Claude commits.
 
 ## Easy to get wrong
-- The "day" is Europe/London, computed via `Intl` with `timeZone: 'Europe/London'`, never UTC math or the player's local time.
+- The "day" is Israel time, computed via `Intl` with `timeZone: 'Asia/Jerusalem'`, never UTC math or the player's local time.
 - Passage for a day = `daysSinceLaunch mod passages.length`, passages sorted by `dailyOrder`. Never hardcode the passage count (it will grow to 365).
 - Never commit `DATABASE_URL` or any credentials.
 - `data.json` ships the answers; that is accepted. Do not claim otherwise.
