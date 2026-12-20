@@ -1,6 +1,6 @@
 <div align="center">
 
-<video src="docs/media/brag.mp4" poster="docs/media/brag.jpg" controls muted playsinline width="100%"></video>
+<video src="https://github.com/danyakir/guess-the-philosopher/raw/main/docs/media/brag.mp4" poster="https://github.com/danyakir/guess-the-philosopher/raw/main/docs/media/brag.jpg" controls muted playsinline width="100%"></video>
 
 <sub>If the video does not load, [watch it here](docs/media/brag.mp4).</sub>
 
