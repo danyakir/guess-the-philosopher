@@ -57,7 +57,7 @@ export function createCombobox(
     {
       for (const p of past.filter((x) => q === '' || fold(x.name).includes(q))) {
         items.push(
-          h('li', { role: 'option', class: 'past', 'aria-disabled': 'true', 'aria-selected': 'false' }, h('span', {}, p.name), h('span', { class: 'x', 'aria-label': 'Already guessed' }, '×')),
+          h('li', { role: 'option', class: 'past', 'aria-disabled': 'true', 'aria-selected': 'false' }, h('span', {}, p.name)),
         );
       }
     }
