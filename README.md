@@ -1,8 +1,8 @@
 <div align="center">
 
-<video src="https://github.com/danyakir/guess-the-philosopher/raw/main/docs/media/brag.mp4" poster="https://github.com/danyakir/guess-the-philosopher/raw/main/docs/media/brag.jpg" controls muted playsinline width="100%"></video>
+<a href="docs/media/brag.mp4"><img src="docs/media/brag-preview.gif" alt="Guess the Philosopher: a 24-second launch video showing a passage, the guess box, clues unlocking, and the result screen" width="100%"></a>
 
-<sub>If the video does not load, [watch it here](docs/media/brag.mp4).</sub>
+<sub>Click the preview to watch the full video with sound.</sub>
 
 # Guess the Philosopher
 
