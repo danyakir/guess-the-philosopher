@@ -7,6 +7,7 @@ import { dayIndex, londonDateKey, msUntilNextLondonMidnight } from './game/day';
 import { loadGame, saveGame } from './game/storage';
 import { renderApp, renderStart } from './ui/render';
 import { launchConfetti } from './ui/confetti';
+import { trackOnce } from './ui/analytics';
 import { h } from './ui/dom';
 import { cluesUnlocked } from './game/game';
 import type { GameData } from './types';
@@ -80,7 +81,11 @@ async function start(): Promise<void> {
         state = applyGuess(state, (answer as { id: string }).id, id);
         saveGame(localStorage, state);
         paint();
-        if (state.status === 'won') launchConfetti();
+        trackOnce('game-started', dateKey);
+        if (state.status === 'won') {
+          trackOnce('game-won', dateKey, `Won in ${state.guesses.length}`);
+          launchConfetti();
+        } else if (state.status === 'lost') trackOnce('game-lost', dateKey);
         window.scrollTo({ top: 0 });
       },
     });
