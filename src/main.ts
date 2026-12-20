@@ -83,7 +83,8 @@ async function start(): Promise<void> {
         paint();
         trackOnce('game-started', dateKey);
         if (state.status === 'won') {
-          trackOnce('game-won', dateKey, `Won in ${state.guesses.length}`);
+          trackOnce('game-won', dateKey, 'Won');
+          trackOnce(`game-won-in-${state.guesses.length}`, dateKey, `Won in ${state.guesses.length} guesses`);
           launchConfetti();
         } else if (state.status === 'lost') trackOnce('game-lost', dateKey);
         window.scrollTo({ top: 0 });

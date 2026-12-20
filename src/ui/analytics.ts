@@ -1,7 +1,7 @@
 type GoatCounter = { count?: (v: { path: string; title?: string; event?: boolean }) => void };
 
 /** Sends a GoatCounter event at most once per player per day per event name. */
-export function trackOnce(name: 'game-started' | 'game-won' | 'game-lost', dateKey: string, title?: string): void {
+export function trackOnce(name: string, dateKey: string, title?: string): void {
   const key = `gtp:counted:${dateKey}:${name}`;
   try {
     if (localStorage.getItem(key)) return;
