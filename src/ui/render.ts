@@ -44,7 +44,7 @@ export function renderStart(root: HTMLElement, dateKey: string, onPlay: () => vo
       h('p', { class: 'tagline' }, 'Read the passage. Name the mind behind it.'),
       h('p', { class: 'label' }, `Daily / ${dateKey}`),
       play,
-      h('p', { class: 'small' }, 'Six guesses. A new passage every day.'),
+      h('p', { class: 'small' }, 'A new passage every day.'),
     ),
   );
   play.focus();
@@ -73,10 +73,13 @@ function clues(answer: Philosopher, unlocked: number, previous: number): HTMLEle
   const parts = articleParts(answer);
   const years = formatYears(answer.birthYear, answer.deathYear);
   const texts = [years === 'Unknown' ? 'Dates unknown.' : `${years}.`, parts[1], parts[2], parts[3], parts[4]];
+  const titles = ['Life', 'Early life', 'Selected works', 'Ideas and influence', 'Biography'];
   return h(
     'div',
     { class: 'clues', 'aria-live': 'polite' },
-    ...texts.slice(0, unlocked).map((t, i) => h('p', { class: `clue ${i >= previous ? 'fade' : ''}` }, t ?? '')),
+    ...texts.slice(0, unlocked).map((t, i) =>
+      h('section', { class: `clue ${i >= previous ? 'fade' : ''}` }, h('h3', { class: 'label' }, titles[i] ?? ''), h('p', {}, t ?? '')),
+    ),
   );
 }
 
@@ -194,7 +197,7 @@ export function renderApp(root: HTMLElement, ctx: AppContext): () => void {
   } else {
     nodes.push(finished(ctx));
   }
-  nodes.push(h('footer', { class: 'foot' }, 'A new passage every day at midnight, London time.'));
+  nodes.push(h('footer', { class: 'foot' }, 'A new passage every day.'));
   root.replaceChildren(...nodes);
 
   // Live countdown on the finished view.

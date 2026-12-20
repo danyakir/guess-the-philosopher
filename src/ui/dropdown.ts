@@ -49,13 +49,13 @@ export function createCombobox(
     const q = fold(input.value.trim());
     matches = (q === '' ? options : options.filter((p) => fold(p.name).includes(q))).slice(0, MAX_SHOWN);
     active = q !== '' && matches.length > 0 ? 0 : -1;
-    paint(q === '');
+    paint(q);
   }
 
-  function paint(showPast: boolean) {
+  function paint(q: string) {
     const items: HTMLElement[] = [];
-    if (showPast) {
-      for (const p of past) {
+    {
+      for (const p of past.filter((x) => q === '' || fold(x.name).includes(q))) {
         items.push(
           h('li', { role: 'option', class: 'past', 'aria-disabled': 'true', 'aria-selected': 'false' }, h('span', {}, p.name), h('span', { class: 'x', 'aria-label': 'Already guessed' }, '×')),
         );
@@ -96,7 +96,6 @@ export function createCombobox(
     onSubmit(id);
   }
 
-  input.addEventListener('focus', refresh);
   input.addEventListener('input', () => {
     selected = null;
     hint.textContent = '';
@@ -106,11 +105,11 @@ export function createCombobox(
     if (e.key === 'ArrowDown' && matches.length) {
       e.preventDefault();
       active = (active + 1) % matches.length;
-      paint(false);
+      paint(fold(input.value.trim()));
     } else if (e.key === 'ArrowUp' && matches.length) {
       e.preventDefault();
       active = (active - 1 + matches.length) % matches.length;
-      paint(false);
+      paint(fold(input.value.trim()));
     } else if (e.key === 'Enter') {
       const pick = matches[active];
       if (!list.hidden && pick) {
