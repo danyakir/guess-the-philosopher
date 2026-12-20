@@ -6,7 +6,7 @@ import { applyGuess, type GameState } from './game/game';
 import { dayIndex, londonDateKey, msUntilNextLondonMidnight } from './game/day';
 import { loadGame, saveGame } from './game/storage';
 import { renderApp, renderStart } from './ui/render';
-import { showResultPopup } from './ui/popup';
+import { launchConfetti } from './ui/confetti';
 import { h } from './ui/dom';
 import { cluesUnlocked } from './game/game';
 import type { GameData } from './types';
@@ -27,7 +27,7 @@ async function loadData(): Promise<GameData> {
 }
 
 function showError(root: HTMLElement, message: string): void {
-  const retry = h('button', { type: 'button', class: 'btn btn-primary' }, 'Try again');
+  const retry = h('button', { type: 'button', class: 'btn btn-light' }, 'Try again');
   retry.addEventListener('click', () => location.reload());
   root.replaceChildren(h('div', { class: 'card error' }, h('h2', {}, 'Something went wrong'), h('p', {}, message), retry));
 }
@@ -64,21 +64,10 @@ async function start(): Promise<void> {
 
   let state: GameState = loadGame(localStorage, dateKey);
   let shownUnlocked = cluesUnlocked(state);
-  let popupTimer: number | undefined;
-
-  const openResult = () =>
-    showResultPopup({
-      state,
-      passage,
-      answer,
-      msUntilNext: () => msUntilNextLondonMidnight(new Date()),
-      onNextDay: () => location.reload(),
-    });
-
-  function paint(popupDelay: number): void {
+  function paint(): void {
     const wasUnlocked = shownUnlocked;
     shownUnlocked = cluesUnlocked(state);
-    const reveal = renderApp(root as HTMLElement, {
+    const focus = renderApp(root as HTMLElement, {
       philosophers: data.philosophers,
       passage: passage as typeof passages[number],
       answer: answer as typeof data.philosophers[number],
@@ -86,19 +75,20 @@ async function start(): Promise<void> {
       dateKey,
       state,
       previousUnlocked: wasUnlocked,
+      msUntilNext: () => msUntilNextLondonMidnight(new Date()),
       onGuess: (id) => {
         state = applyGuess(state, (answer as { id: string }).id, id);
         saveGame(localStorage, state);
-        paint(1100);
+        paint();
+        if (state.status === 'won') launchConfetti();
+        window.scrollTo({ top: 0 });
       },
-      onShowResult: openResult,
     });
-    window.clearTimeout(popupTimer);
-    if (reveal) popupTimer = window.setTimeout(openResult, popupDelay);
+    focus();
   }
 
-  if (state.guesses.length === 0) renderStart(root, dateKey, () => paint(700));
-  else paint(700);
+  if (state.guesses.length === 0) renderStart(root, dateKey, () => paint());
+  else paint();
 }
 
 void start();

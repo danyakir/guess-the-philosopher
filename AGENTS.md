@@ -8,7 +8,7 @@ A daily static web game. Each day shows one philosophical passage; the player gu
 - `public/data.json` — generated data (passages + philosophers + portraits). Public by design. Regenerate with `npm run export-data`, then commit.
 - `src/types.ts` — shared data types.
 - `src/game/` — pure logic: day index, game state machine, clues, storage. **No DOM access** except where a `Storage` object is passed in.
-- `src/ui/` — DOM rendering, dropdown, popup, share text.
+- `src/ui/` — DOM rendering, dropdown, confetti, share text (result shows inline, no popup).
 - `src/config.ts` — launch date and GoatCounter code.
 - `tests/` — Vitest tests, one file per logic module.
 - `docs/superpowers/` — design spec and implementation plan.

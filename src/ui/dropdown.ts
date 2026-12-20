@@ -7,10 +7,15 @@ export interface Combobox {
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const MAX_SHOWN = 30;
 
-/** Searchable philosopher picker: pick an option, then press Guess (or Enter again). */
+/**
+ * Searchable philosopher picker. Earlier wrong guesses sit at the top of the
+ * empty list, crossed out and not selectable.
+ */
 export function createCombobox(
   options: Philosopher[],
+  past: Philosopher[],
   onSubmit: (id: string) => void,
 ): Combobox {
   let selected: Philosopher | null = null;
@@ -20,17 +25,19 @@ export function createCombobox(
   const input = h('input', {
     type: 'text',
     class: 'combo-input',
-    placeholder: 'Type a philosopher’s name…',
+    placeholder: 'Who wrote this passage?',
     autocomplete: 'off',
     role: 'combobox',
+    'aria-label': 'Name the philosopher',
     'aria-expanded': 'false',
     'aria-autocomplete': 'list',
     'aria-controls': 'combo-list',
   });
   const list = h('ul', { id: 'combo-list', class: 'combo-list', role: 'listbox', hidden: '' });
-  const button = h('button', { type: 'button', class: 'btn btn-light', disabled: '' }, 'Guess');
+  const button = h('button', { type: 'submit', class: 'btn btn-light' }, 'Submit guess');
+  const hint = h('p', { class: 'hint', role: 'alert' });
   const box = h('div', { class: 'combo' }, input, list);
-  const el = h('div', { class: 'guess-row' }, box, button);
+  const el = h('form', { class: 'guess-row', novalidate: '' }, box, button, hint);
 
   function close() {
     list.hidden = true;
@@ -38,65 +45,87 @@ export function createCombobox(
     active = -1;
   }
 
-  function paint() {
-    list.replaceChildren(
-      ...matches.map((p, i) => {
-        const li = h('li', { role: 'option', class: i === active ? 'active' : '' }, p.name);
-        li.addEventListener('mousedown', (e) => {
-          e.preventDefault();
-          choose(p);
-        });
-        return li;
-      }),
-    );
-    list.hidden = matches.length === 0;
-    input.setAttribute('aria-expanded', String(matches.length > 0));
+  function refresh() {
+    const q = fold(input.value.trim());
+    matches = (q === '' ? options : options.filter((p) => fold(p.name).includes(q))).slice(0, MAX_SHOWN);
+    active = q !== '' && matches.length > 0 ? 0 : -1;
+    paint(q === '');
+  }
+
+  function paint(showPast: boolean) {
+    const items: HTMLElement[] = [];
+    if (showPast) {
+      for (const p of past) {
+        items.push(
+          h('li', { role: 'option', class: 'past', 'aria-disabled': 'true', 'aria-selected': 'false' }, h('span', {}, p.name), h('span', { class: 'x', 'aria-label': 'Already guessed' }, '×')),
+        );
+      }
+    }
+    matches.forEach((p, i) => {
+      const li = h('li', { role: 'option', class: i === active ? 'active' : '', 'aria-selected': String(i === active) }, p.name);
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        choose(p);
+      });
+      items.push(li);
+    });
+    if (items.length === 0) items.push(h('li', { class: 'none' }, 'No matching philosophers.'));
+    list.replaceChildren(...items);
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
   }
 
   function choose(p: Philosopher) {
     selected = p;
     input.value = p.name;
-    button.disabled = false;
+    hint.textContent = '';
     close();
   }
 
   function submit() {
-    if (!selected) return;
+    if (!selected) {
+      const exact = options.find((p) => fold(p.name) === fold(input.value.trim()));
+      if (exact) selected = exact;
+    }
+    if (!selected) {
+      hint.textContent = 'Choose a philosopher from the suggestions.';
+      return;
+    }
     const id = selected.id;
     selected = null;
-    input.value = '';
-    button.disabled = true;
     onSubmit(id);
   }
 
+  input.addEventListener('focus', refresh);
   input.addEventListener('input', () => {
     selected = null;
-    button.disabled = true;
-    const q = fold(input.value.trim());
-    matches = q === '' ? [] : options.filter((p) => fold(p.name).includes(q)).slice(0, 8);
-    active = matches.length > 0 ? 0 : -1;
-    paint();
+    hint.textContent = '';
+    refresh();
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' && matches.length) {
       e.preventDefault();
       active = (active + 1) % matches.length;
-      paint();
+      paint(false);
     } else if (e.key === 'ArrowUp' && matches.length) {
       e.preventDefault();
       active = (active - 1 + matches.length) % matches.length;
-      paint();
+      paint(false);
     } else if (e.key === 'Enter') {
-      e.preventDefault();
       const pick = matches[active];
-      if (!list.hidden && pick) choose(pick);
-      else submit();
+      if (!list.hidden && pick) {
+        e.preventDefault();
+        choose(pick);
+      }
     } else if (e.key === 'Escape') {
       close();
     }
   });
   input.addEventListener('blur', close);
-  button.addEventListener('click', submit);
+  el.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submit();
+  });
 
-  return { el, focus: () => input.focus() };
+  return { el, focus: () => input.focus({ preventScroll: true }) };
 }
