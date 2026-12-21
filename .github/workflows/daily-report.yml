@@ -2,21 +2,29 @@ name: Daily report
 
 on:
   schedule:
-    # 22:05 Israel time: 19:05 UTC in summer (IDT), 20:05 UTC in winter (IST). The script skips the wrong one.
-    - cron: '5 19 * * *'
-    - cron: '5 20 * * *'
+    # GitHub can start these hours late, so they are early: the script waits until 22:05 Israel time.
+    # The second one is a backup in case the first is dropped; it skips if the report already went out.
+    - cron: '17 15 * * *'
+    - cron: '47 17 * * *'
   workflow_dispatch:
     inputs:
       force:
         description: 'Send now, ignoring the 22:00 Israel-time check'
         type: boolean
         default: true
+      date:
+        description: 'Day to report, YYYY-MM-DD (empty = today in Israel)'
+        type: string
 
 permissions: {}
+
+concurrency:
+  group: daily-report-${{ github.event_name }}
 
 jobs:
   report:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -26,4 +34,5 @@ jobs:
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DATE: ${{ inputs.date }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '0' }}
