@@ -1,7 +1,7 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import './style.css';
-import { APP_NAME, GOATCOUNTER_CODE, LAUNCH_DATE } from './config';
+import { GOATCOUNTER_CODE, LAUNCH_DATE } from './config';
 import { applyGuess, type GameState } from './game/game';
 import { dayIndex, gameDateKey, msUntilNextMidnight } from './game/day';
 import { loadGame, saveGame } from './game/storage';
@@ -34,7 +34,6 @@ function showError(root: HTMLElement, message: string): void {
 }
 
 async function start(): Promise<void> {
-  document.title = APP_NAME;
   addAnalytics();
   const root = document.getElementById('app');
   if (!root) return;
