@@ -2,8 +2,9 @@ name: Daily report
 
 on:
   schedule:
-    # GitHub can start these hours late, so they are early: the script waits until 22:05 Israel time.
-    # The second one is a backup in case the first is dropped; it skips if the report already went out.
+    # Backup only: cron-job.org starts this workflow at 22:00 Israel time (force = false).
+    # GitHub can start these hours late, so they are early and the script waits until 22:00.
+    # A run skips if the report already went out.
     - cron: '17 15 * * *'
     - cron: '47 17 * * *'
   workflow_dispatch:
@@ -19,7 +20,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: daily-report-${{ github.event_name }}
+  # Timed runs queue behind each other so two can't send at once; forced sends don't wait.
+  group: daily-report-${{ inputs.force && 'forced' || 'timed' }}
 
 jobs:
   report:

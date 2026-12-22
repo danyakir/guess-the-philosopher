@@ -2,7 +2,7 @@
 // Env: GOATCOUNTER_TOKEN, NTFY_TOPIC, optional FORCE=1 (send now), DATE=YYYY-MM-DD (with FORCE), DRY=1 (print only).
 //
 // GitHub often starts scheduled jobs hours late, so the job is started early, waits here until
-// 22:05 Israel time, and sends late (never skips) if it started after that.
+// 22:00 Israel time, and sends late (never skips) if it started after that.
 const SITE = 'https://danyakir.goatcounter.com';
 const TZ = 'Asia/Jerusalem';
 const force = process.env.FORCE === '1';
@@ -23,9 +23,9 @@ const late = !force && now.hour < 12;
 const day = (force && process.env.DATE) || (late ? israel(new Date(Date.now() - 12 * 3_600_000)).day : now.day);
 
 if (!force && !late) {
-  const minutes = 22 * 60 + 5 - (now.hour * 60 + now.minute);
+  const minutes = 22 * 60 - (now.hour * 60 + now.minute);
   if (minutes > 0) {
-    console.log(`Waiting ${minutes} minutes until 22:05 Israel time.`);
+    console.log(`Waiting ${minutes} minutes until 22:00 Israel time.`);
     if (!dry) await new Promise((resolve) => setTimeout(resolve, minutes * 60_000));
   }
 }
