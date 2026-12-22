@@ -42,10 +42,20 @@ if (!force && (await alreadySent())) {
   process.exit(0);
 }
 
-// UTC offset of Israel on that day, e.g. "+02:00", so the query covers the Israel calendar day.
-const offset = new Intl.DateTimeFormat('en', { timeZone: TZ, timeZoneName: 'longOffset' })
-  .formatToParts(new Date(`${day}T12:00:00Z`))
-  .find((p) => p.type === 'timeZoneName').value.replace('GMT', '') || '+00:00';
+// GoatCounter reads the clock time in start/end as UTC and does not apply an offset such as
+// "+02:00", so the Israel calendar day has to be converted to UTC here.
+function israelMidnight(date) {
+  const offsetAt = (instant) =>
+    new Intl.DateTimeFormat('en', { timeZone: TZ, timeZoneName: 'longOffset' })
+      .formatToParts(instant)
+      .find((p) => p.type === 'timeZoneName').value.replace('GMT', '') || '+00:00';
+  // Israel changes clocks at 02:00, so take the offset in force just before midnight.
+  return new Date(`${date}T00:00:00${offsetAt(new Date(`${date}T00:00:00+03:00`))}`);
+}
+const nextDay = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const utc = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
+const start = utc(israelMidnight(day).getTime());
+const end = utc(israelMidnight(nextDay).getTime() - 1000);
 
 async function send(message) {
   if (dry) return console.log(message);
@@ -56,7 +66,7 @@ async function send(message) {
 }
 
 try {
-  const url = `${SITE}/api/v0/stats/hits?start=${day}T00:00:00${encodeURIComponent(offset)}&end=${day}T23:59:59${encodeURIComponent(offset)}&limit=100`;
+  const url = `${SITE}/api/v0/stats/hits?start=${start}&end=${end}&limit=100`;
   // GoatCounter occasionally answers with an error for a request that succeeds moments later.
   let res;
   for (let attempt = 1; attempt <= 5; attempt++) {
